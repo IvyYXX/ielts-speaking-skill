@@ -1,0 +1,11 @@
+# Keep the public distribution small. Opt in to each new path.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/README.en.md
+!/SKILL.md
+!/agents/
+!/agents/openai.yaml
+!/examples/
+!/examples/practice.md

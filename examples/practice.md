@@ -1,4 +1,4 @@
-# One book stall, two cue cards, three follow-ups
+# One book stall, two cue cards
 
 [中文首页](../README.md) · [English guide](../README.en.md)
 
@@ -33,7 +33,7 @@ If I know exactly what I want, I’ll order it online. For a bit of a browse, th
 
 *Describe a creative person you know. Say who they are, how you know them, what they did and why you think they’re creative.*
 
-**The first person who springs to mind is** Mia, a friend of mine from university. She has this lovely way of spotting things the rest of us miss.
+**If you want a book recommendation,** my roommate Mia is the person to ask. She has this lovely way of spotting things the rest of us miss.
 
 **As for how we met,** we were assigned the same room in our first year. We both loved reading, so by the end of the year we had more books than shelf space.
 
@@ -49,7 +49,7 @@ Someone stopped, laughed and asked if the story was really that good. I helped M
 
 *Describe a time you solved a problem with someone. Say where you were, what the problem was, what you did together and how you felt about the result.*
 
-**The occasion I’d like to talk about was** a second-hand book sale at my university. My roommate Mia and I had a little stall on campus.
+**I can still picture our spot at the book sale.** My roommate Mia and I had a little stall just outside the university library.
 
 **The trouble was,** people kept walking straight past us. By lunchtime we’d sold just two books. We had a pile of detective novels that we both loved, but from a distance all you could see were the covers and the prices.
 
@@ -63,28 +63,12 @@ The answers add illustrative details to the short notes. Replace them with your 
 
 两篇中的补充细节都可以更换。如果题卡要求讲自己**创作**的一本书，卖过书的经历就不够用。
 
-## Part 3 · From an experience to a discussion
+## Try it from memory / 脱稿练习
 
-**Why do recommendations from friends sometimes work better than online ratings?**
+1. 先盖住范文，只看五个关键词。Hide the answers and tell the story from five cues.
+2. 换题时只想最后该解释什么。For the first cue, explain what Mia understood about readers. For the second, explain what changed when you worked together.
+3. 找出稿子里的补写。Do the original notes say that your stall was right outside the library? They only say it was on campus. Replace that detail or leave it out.
 
-I think a lot of it comes down to how well your friends know you. A book can have thousands of glowing reviews and still be a terrible choice for you. Say you love a good mystery but hate anything too violent. A friend who’s read the book can tell you whether you’d enjoy it without giving the ending away. That’s something a star rating alone can’t really do.
-
-**But what if your friends have very different tastes from yours?**
-
-That can actually be useful. One of my friends can’t stand slow stories, whereas I love taking my time getting to know the characters. If she tells me nothing much happens for the first hundred pages, I might be tempted to pick it up. What matters to me is knowing why she felt that way.
-
-**Should schools let students choose every book they read?**
-
-I’m all for giving students a say, but I’m not so sure about *every* book. Left to my own devices, I’d probably have spent a whole term reading detective stories. There’s something to be said for having a teacher put a play or a collection of poems in front of you. I’d give the class one book to read together, then let everyone choose their next one.
-
-## Try a new version / 换成你的经历
-
-1. Replace the book stall with something you actually did with someone else. 把旧书摊换成你和别人一起做过的一件事。
-2. Keep five keywords. Hide the answers and retell each version. 留下五个关键词，遮住范文，两道题分别讲一遍。
-3. Ask for one follow-up at a time. 让模型每次只追问一题，答完再继续。
-
-```text
-Use the story I just told you. Ask me one Part 3 question about the wider issue.
-Wait for my answer, then ask one follow-up based on what I actually said.
-After that, help me improve one expression without changing my opinion.
-```
+> **再试一题 / One more cue**　Could you adapt this story to a time you won a writing competition?
+>
+> 现有素材只说两个人写了推荐卡，没有提到比赛或获奖。You have evidence of teamwork and creative writing. You still need a real competition and a result to tell a story about winning.

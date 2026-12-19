@@ -2,7 +2,7 @@
 
 [中文](README.md) · **English**　|　[Install](#install) · [Worked example](examples/practice.md) · [MIT](LICENSE)
 
-Turn a few notes in English or Chinese into answers you can tell in your own words. Practise IELTS Speaking Parts 1, 2 and 3 in **Codex** or **Claude Code**.
+**One story can give you several answers.** Start with a few notes in English or Chinese. Practise natural Part 1 replies and retell a familiar experience across Part 2 cue cards in **Codex** or **Claude Code**.
 
 > **Your notes**　My roommate and I sold just two books all morning at a campus stall. She wrote “You’ll miss your stop” on a card next to a detective novel. We made more cards together. By the afternoon, we’d sold all our mysteries.
 
@@ -11,9 +11,8 @@ Turn a few notes in English or Chinese into answers you can tell in your own wor
 | Part 1 · Do you buy used books? | **Every now and then.** If a title catches my eye, I’ll read the first page before I decide. |
 | Part 2 · A creative person | **What I find so clever about Mia is** that she can put herself in someone else’s shoes. |
 | Part 2 · A problem you solved together | **What got things moving was** a little experiment. Mia wrote “You’ll miss your stop” on a card. |
-| Part 3 · Why do friends’ recommendations help? | **I think a lot of it comes down to** how well your friends know you. |
 
-[Read both full Part 2 answers and three follow-ups →](examples/practice.md)
+[Read both full Part 2 answers →](examples/practice.md)
 
 ## Why natural expressions matter
 
@@ -27,7 +26,9 @@ Try saying these two versions aloud.
 
 Lexical resource accounts for **25%** of the IELTS Speaking score. The other equally weighted criteria cover fluency and coherence, grammar, and pronunciation. At Band 7, examiners look for flexibility, some use of idiomatic language, awareness of register and word combinations, and effective paraphrasing. No single phrase guarantees a band score. See [IELTS scoring](https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail) and the [Speaking band descriptors](https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf).
 
-## Three ways to practise
+[Explore everyday expressions in context →](references/expressions.md)
+
+## Two ways to practise
 
 ### Part 1 · Choose an opener that fits the question
 
@@ -43,24 +44,24 @@ Pick an experience you can remember easily. Reduce it to five prompts and practi
 
 **Roommate → two books → one-line cards → missed stop → sold out**
 
-- **A person.** Start with *The first person who springs to mind is…* and use *What I find so clever about her is…* to explain what the idea reveals about your roommate.
+- **A person.** Try *If you want a book recommendation, my roommate Mia is the person to ask.* Then use *What I find so clever about her is…* to explain what the idea reveals about your roommate.
 - **An experience.** Start with the setting. Use *The trouble was…* to introduce the problem and *What got things moving was…* to explain the turning point. Finish with your reaction.
 
 Keep the facts and change the emphasis. If the examiner asks about a book you **wrote**, a story about selling books won’t cover it. Ask the skill to check which cue cards genuinely fit your story.
 
-### Part 3 · Turn a personal story into a discussion
+Give each cue point a spoken lead-in. Open with a relationship, a familiar object or a scene. For the final question, use a detail from the story to explain the reason or feeling.
 
-Move from a book you recommended to a broader question about trust. Give a view, explain it through an everyday situation and adapt when the examiner changes the conditions.
+### Pick up where you left off
 
-> **Why might a friend’s recommendation be more useful than a star rating?**<br>
-> A friend knows I love a good mystery but hate anything too violent. Five stars won’t tell me whether I’ll enjoy the book.
->
-> **What if you have different tastes?**<br>
-> That can actually help. If a friend who loves action says a story moves too slowly, it might be just my kind of book.
+When local storage is available, the skill can save your personal Part 2 draft, adaptations and revisions. Your facts and illustrative details stay separate. In a later session using the same library, try “Find my book stall story and tell it as a time I worked with someone.”
+
+- **Just a question.** Part 1 gives a sample immediately. Part 2 asks once for a few details if it has no relevant story. Say “Give me a sample” to go straight to an answer.
+- **A new cue or correction.** The skill checks whether the details fit the new prompt and revisits affected drafts when you correct a fact. Choosing to practise a fictional detail does not make it a fact about you.
+- **Temporary practice.** Say “Skip the story library this time” to work in the current conversation only.
 
 ## Install
 
-Choose your client. You need access to a compatible client and model. The skill itself requires no Python, extra plugins or separate account.
+Choose your client. You need access to a compatible client and model. Ordinary practice needs no extra software. The optional local library needs macOS or Linux, Python 3.10+ and permission to read and write files. In other environments you can reuse stories within the current chat.
 
 ### Codex
 
@@ -99,17 +100,18 @@ Part 1. Do you like cooking? I enjoy cooking but hate washing up. Give me practi
 ```
 
 ```text
-Part 2. Adapt the story I just shared to a creative person and a time I worked with someone. Highlight each cue point’s opening phrase. Then give me just the keywords for retelling it.
+Part 2. My roommate and I sold used books on campus. She suggested writing one-line recommendations. We both wrote some and sold all the mysteries. Adapt this story to a creative person and a time I worked with someone. Highlight each cue point’s opening phrase. Then give me just the keywords for retelling it.
 ```
 
 ```text
-Part 3. Act as the examiner. Ask one question at a time and wait for my answer before following up. At the end, pick one sentence I could improve and tell me why.
+Part 2. A correction to the story I saved. We were selling used comics and my roommate wrote the cards. Update the original story. Would it fit a cue about something I created on my own? Just explain the fit.
 ```
 
 ## Scope and privacy
 
 - The worked examples are original practice material. The target bands guide practice. A written answer alone cannot establish pronunciation, real-time fluency or an overall Speaking score.
-- Story reuse works within the current conversation. The project ships no learner database or upload script. Your chosen client and model process your input. Consider using fictional names.
+- Personal Part 2 drafts are saved by default when available under `~/.ielts-speaking/`, in plain text including previous revisions. The script works offline. Your client and model still process what you share. Use a personal environment and consider nicknames. Uninstalling the skill leaves your library in place. You can request deletion of a specific story and all its revisions. [Storage guide](references/story-memory.md)
+- The package includes practice instructions, original examples and a local tool. It includes no course documents, learner records or test bank. Paste a cue card from any season.
 - This is an independent study project with no affiliation to the IELTS test providers. To suggest an improvement, [open an issue](https://github.com/IvyYXX/ielts-speaking-skill/issues) with a fictional or anonymised example, the prompt and the line that felt awkward.
 
 [MIT License](LICENSE)

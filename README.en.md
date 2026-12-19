@@ -2,7 +2,7 @@
 
 [中文](README.md) · **English**　|　[Install](#install) · [Worked example](examples/practice.md) · [MIT](LICENSE)
 
-**One story can give you several answers.** Start with a few notes in English or Chinese. Practise natural Part 1 replies and retell a familiar experience across Part 2 cue cards in **Codex** or **Claude Code**.
+**One story can give you several answers.** Start with a few notes in English or Chinese. Practise short Part 1 replies, retell a familiar experience across Part 2 cue cards and explore the wider topic in Part 3. Use the skill in **Codex** or **Claude Code**.
 
 > **Your notes**　My roommate and I sold just two books all morning at a campus stall. She wrote “You’ll miss your stop” on a card next to a detective novel. We made more cards together. By the afternoon, we’d sold all our mysteries.
 
@@ -28,7 +28,7 @@ Lexical resource accounts for **25%** of the IELTS Speaking score. The other equ
 
 [Explore everyday expressions in context →](references/expressions.md)
 
-## Two ways to practise
+## Three ways to practise
 
 ### Part 1 · Choose an opener that fits the question
 
@@ -58,6 +58,12 @@ When local storage is available, the skill can save your personal Part 2 draft, 
 - **Just a question.** Part 1 gives a sample immediately. Part 2 asks once for a few details if it has no relevant story. Say “Give me a sample” to go straight to an answer.
 - **A new cue or correction.** The skill checks whether the details fit the new prompt and revisits affected drafts when you correct a fact. Choosing to practise a fictional detail does not make it a fact about you.
 - **Temporary practice.** Say “Skip the story library this time” to work in the current conversation only.
+
+### Part 3 · From a personal story to a discussion
+
+After the book stall story, try **Do sales figures tell us how good a book is?** Explain what sales can tell us and what else you would look for in a good book. A follow-up like **Why do some books sell well for years?** shifts the focus to why new readers keep discovering a title.
+
+The skill adapts to the question. It can explain a distinction, compare options, give an example or explore what would happen if a condition changed. For a mock interview, ask it to pose one question at a time and follow up on your answer. [Discussion practice](references/part3.md) · [Developing an argument](references/part3-development.md)
 
 ## Install
 
@@ -93,7 +99,7 @@ Try this in Claude Code.
 
 **Update or uninstall**　For a Git installation, run `git pull --ff-only` inside the installed folder. To uninstall, move just that folder out of the skills directory. See the [Codex guide](https://developers.openai.com/codex/skills/) and [Claude Code guide](https://code.claude.com/docs/en/skills).
 
-## Three prompts to try
+## Four prompts to try
 
 ```text
 Part 1. Do you like cooking? I enjoy cooking but hate washing up. Give me practice versions for 6, 6.5 and 7. Keep the facts the same and explain one change in phrasing.
@@ -105,6 +111,10 @@ Part 2. My roommate and I sold used books on campus. She suggested writing one-l
 
 ```text
 Part 2. A correction to the story I saved. We were selling used comics and my roommate wrote the cards. Update the original story. Would it fit a cue about something I created on my own? Just explain the fit.
+```
+
+```text
+Part 3. Do sales figures tell us how good a book is? Give me a natural spoken answer for Band 7 practice. Then explain how the second point qualifies the first.
 ```
 
 ## Scope and privacy

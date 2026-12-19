@@ -2,7 +2,7 @@
 
 **中文** · [English](README.en.md)　|　[安装](#安装) · [完整试答](examples/practice.md) · [MIT](LICENSE)
 
-**给一段自己的经历，练好几道口语题。** 用中文或英文写下几个细节，Part 1 练自然短答，Part 2 用同一个母题练不同题卡。可在 Codex 和 Claude Code 中使用。
+**给一段自己的经历，练好几道口语题。** 用中文或英文写下几个细节，Part 1 练自然短答，Part 2 用同一个母题练不同题卡，Part 3 围绕同一话题讨论观点、回应追问。可在 Codex 和 Claude Code 中使用。
 
 > **你给的素材**　我和室友在学校摆旧书摊，一上午只卖出两本。她给一本推理小说写了张卡片，“这本会让你坐过站”。我们一起给其他书也写了卡片，下午推理小说就卖完了。
 
@@ -28,7 +28,7 @@
 
 [按话题选表达，看看常见搭配的区别 →](references/expressions.md)
 
-## 两种练法
+## 三种练法
 
 ### Part 1 · 有句型，也有变化
 
@@ -60,6 +60,12 @@
 - **只给题目**　Part 1 直接给参考回答。Part 2 找不到合适素材时会集中问一次，想直接看范文就说“没素材，请直接示范”。
 - **换题或纠正**　改题时先看原故事能否支撑新要求，改细节时检查受影响的稿件。喜欢一段补写不代表确认它真实发生过。
 - **临时练习**　说“这次不读写故事库”，就只使用当前对话。
+
+### Part 3 · 从个人经历转向讨论
+
+聊完旧书摊，试着回答 **Do sales figures tell us how good a book is?** 先解释销量能反映什么，再说还有哪些标准能帮助读者判断一本书的价值。遇到追问 **Why do some books sell well for years?**，这次要解释一本书为什么能持续吸引新读者。
+
+Skill 会根据问点选择概述、比较、举例或反向假设。你也可以让它扮演考官，一次只问一题，根据上一句回答继续追问。[讨论与追问](references/part3.md) · [论证与衔接](references/part3-development.md)
 
 ## 安装
 
@@ -95,7 +101,7 @@ git clone https://github.com/IvyYXX/ielts-speaking-skill.git "$HOME/.claude/skil
 
 **更新与移除**　通过 Git 安装的用户可在安装目录运行 `git pull --ff-only`。移除时仅将该项目文件夹移出技能目录。参考 [Codex 技能文档](https://developers.openai.com/codex/skills/) 与 [Claude Code 技能文档](https://code.claude.com/docs/en/skills)。
 
-## 三条可以直接复制的练习指令
+## 四条可以直接复制的练习指令
 
 ```text
 Part 1. Do you like cooking? 我喜欢做饭但不喜欢洗碗。给我 6、6.5、7 三个练习版本，事实保持一致，指出哪个表达更自然。
@@ -107,6 +113,10 @@ Part 2. 我和室友在学校卖旧书。她想到给书写推荐卡，我们一
 
 ```text
 Part 2. 上次说错了，我们卖的是二手漫画，推荐卡是室友写的。请改正母题，再判断能不能用来讲我独立完成的一件作品，先别写完整答案。
+```
+
+```text
+Part 3. Do sales figures tell us how good a book is? 按 7 分目标给我一版自然好说的英文回答，再用中文解释转折前后是什么关系。
 ```
 
 ## 使用边界

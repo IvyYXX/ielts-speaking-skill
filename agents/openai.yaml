@@ -1,4 +1,4 @@
 interface:
   display_name: "IELTS Speaking Skill"
-  short_description: "练习雅思口语 Part 1 自然短答，用个人母题串联 Part 2 多道题卡"
+  short_description: "练雅思口语 Part 1 短答、Part 2 母题串题和 Part 3 讨论与追问"
   default_prompt: "请用 $ielts-speaking-skill 帮我把一段经历改写成两道 Part 2 回答，并给我复述关键词。"

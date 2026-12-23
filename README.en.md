@@ -59,6 +59,21 @@ When local storage is available, the skill can save your personal Part 2 draft, 
 - **A new cue or correction.** The skill checks whether the details fit the new prompt and revisits affected drafts when you correct a fact. Choosing to practise a fictional detail does not make it a fact about you.
 - **Temporary practice.** Say “Skip the story library this time” to work in the current conversation only.
 
+### Switch people or add another story
+
+Start with a cue card. If a name is all the skill has, the skill asks for the details that matter in one short round, usually two questions. If the facts already support the answer, it starts writing. The book recommendation cards show creativity. To describe someone who changed your habits, the skill would also need to know what you started doing differently.
+
+| Try saying | What happens |
+| --- | --- |
+| “Pick someone else this time.” | Skip this person for one answer and keep the original story. |
+| “Add a friend from my band. No draft yet.” | Save a separate person, even if they share a name with someone else. |
+| “That same roommate also took me to choir practice.” | Keep a second experience alongside the book stall story. |
+| “Stop using the book stall story.” | Pause just that experience. Other stories remain available. |
+| “Stop suggesting my roommate.” / “Bring my roommate back.” | Pause or resume a person. Individually paused stories stay paused. |
+| “Show me my people and stories.” | Browse experiences by person. You can include paused entries. |
+
+When planning practice, only cards supported by existing facts count as covered. Cards needing more information and poor matches appear separately. Older stories remain usable and can be linked when you know who they belong to.
+
 ### Part 3 · From a personal story to a discussion
 
 After the book stall story, try **Do sales figures tell us how good a book is?** Explain what sales can tell us and what else you would look for in a good book. A follow-up like **Why do some books sell well for years?** shifts the focus to why new readers keep discovering a title.
@@ -120,7 +135,7 @@ Part 3. Do sales figures tell us how good a book is? Give me a natural spoken an
 ## Scope and privacy
 
 - The worked examples are original practice material. The target bands guide practice. A written answer alone cannot establish pronunciation, real-time fluency or an overall Speaking score.
-- Personal Part 2 drafts are saved by default when available under `~/.ielts-speaking/`, in plain text including previous revisions. The script works offline. Your client and model still process what you share. Use a personal environment and consider nicknames. Uninstalling the skill leaves your library in place. You can request deletion of a specific story and all its revisions. [Storage guide](references/story-memory.md)
+- Personal Part 2 drafts are saved by default when available under `~/.ielts-speaking/`, in plain text including previous revisions. The script works offline. Your client and model still process what you share. Use a personal environment and consider nicknames. Uninstalling the skill leaves your library in place. You can delete a story with its revisions, or a person with all linked stories and their revisions. Check unlinked older stories separately. [Storage guide](references/story-memory.md)
 - The package includes practice instructions, original examples and a local tool. It includes no course documents, learner records or test bank. Paste a cue card from any season.
 - This is an independent study project with no affiliation to the IELTS test providers. To suggest an improvement, [open an issue](https://github.com/IvyYXX/ielts-speaking-skill/issues) with a fictional or anonymised example, the prompt and the line that felt awkward.
 

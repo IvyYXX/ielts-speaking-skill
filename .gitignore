@@ -20,3 +20,5 @@
 !/references/story-memory.md
 !/scripts/
 !/scripts/story_library.py
+!/tests/
+!/tests/test_story_library.py

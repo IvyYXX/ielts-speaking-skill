@@ -1,6 +1,6 @@
 ---
 name: ielts-speaking-skill
-description: "Practise IELTS Speaking Part 1 personal questions, Part 2 cue cards and Part 3 two-way discussion, including follow-ups, comparisons and evaluation. Use for short answers, conversational phrasing, retelling one story across prompts, adapting or correcting a saved story and 6/6.5/7 practice. 雅思口语个人题、母题串题、第三部分社会议题讨论、追问、改稿与复述。"
+description: "Practise IELTS Speaking Part 1 personal questions, Part 2 cue cards and Part 3 two-way discussion, including follow-ups, comparisons and evaluation. Use for short answers, conversational phrasing, retelling one story across prompts, managing saved people and stories and 6/6.5/7 practice. 雅思口语个人题、母题串题、人物素材库管理、第三部分社会议题讨论、追问、改稿与复述。"
 ---
 
 # IELTS Speaking Skill · 雅思口语
@@ -10,7 +10,8 @@ description: "Practise IELTS Speaking Part 1 personal questions, Part 2 cue card
 ## 选练习
 
 - **Part 1**　个人短问答、经历、习惯、偏好或背景题，先读 [Part 1](references/part1.md)。听清问点再起句。是非题不只说 yes 或 no，通常用一个具体动作、情境或理由展开。没有个人素材也直接示范。默认不访问故事库。
-- **Part 2**　任务卡、组织长回答、改写母题或串题，先读 [选材与改写](references/part2.md)。准备个人稿时按 [个人故事](references/story-memory.md) 查相关素材。首次没有线索可引导一轮，已有线索、要示范或说“没有，直接写”就直接给稿。实际写稿必读 [逐问引入与口语表达](references/part2-language.md)，包括简化、改稿和跨题版本。每个独立小问开头必须有一句自然的口语引入，第二、三问也逐一检查。可以同句作答，直接报动作、物品或日期还需补上针对该问的引入。先想清每段要记的一个意思，再选自然搭配。完整稿按 Part 2 的复述与时长规则检查。要求好背、改简单或冲 7 时也要保留有用的细节，拆开绕口长句。
+- **Part 2**　任务卡、组织长回答、改写母题或串题，先读 [选材与改写](references/part2.md)。个人练习先按 [人物与故事库](references/story-memory.md) 处理选人、排除和存取。先核对题意与关键事实，够用就写。只有名字或缺关键依据时最多集中问一轮，通常只问两个贴题的小问题。要示范、要求直接写或已经回答过就不再追问。只用真事时守住已知范围。实际写稿必读 [逐问引入与口语表达](references/part2-language.md)，包括简化、改稿和跨题版本。每个独立小问开头必须有一句自然的口语引入，第二、三问也逐一检查。可以同句作答，直接报动作、物品或日期还需补上针对该问的引入。先想清每段要记的一个意思，再选自然搭配。完整稿按 Part 2 的复述与时长规则检查。要求好背、改简单或冲 7 时也要保留有用的细节，拆开绕口长句。
+- **Part 2 素材管理**　用户只想查看、新增、更正、换人、暂停、恢复或删除时，按 [人物与故事库](references/story-memory.md) 处理，无需先出稿。区分本题不选、以后不推荐和彻底删除。每人可有多段独立经历，不用让学生先填表或编一个母题。
 - **Part 3**　学生指定第三部分、从题卡转向一般现象或在讨论中继续追问时，先读 [Part 3 讨论与追问](references/part3.md)。完整范答、改稿和多题试答都要用[论证和口语衔接](references/part3-development.md)。先弄清题目要判断的关系，围绕它把理由说透。评价某个因素的重要性时，说明判断依据、该因素与实际目标的关系以及它应占的分量。按需举例或反推，别让小场景取代对问题本身的讨论。即使题目带 you 或要求举例，也先看对话处在哪一部分。不要自动追问素材、读写个人故事或套用题卡顺序。
 - **判别不清**　优先用学生指定的部分。根据问点和预期长度判断，单看 describe 容易误判。出现多题按原顺序处理，点名只要提纲、关键词、局部改句或比较时，按要求缩小交付范围。其他类型的问题交给一般对话处理，不套用上述流程或读写故事。
 - **目标与反馈**　指定 6、6.5、7 分练习、要求比较或评价时，读 [难度与反馈](references/practice-levels.md)。延续当前对话里已明确的目标。未指定就给自然、易复述的英语，不主动报分。
@@ -18,6 +19,6 @@ description: "Practise IELTS Speaking Part 1 personal questions, Part 2 cue card
 ## 出稿前
 
 1. 按学生最新说明核对事实、身份、分工、情绪和语气。区分愿望与经历、给出的事实与补写，保留未知项的不确定性。只想用真事就不编。不要把练习样例或讨论产品时举的例子变成学生的故事。
-2. 写 Part 2 时对照题卡检查每一问。优先用熟悉的句首直接带出人物或场景。串题时可保留说得顺的原句，让题目决定哪句要换。同一批独立示范要有变化，不能为了新颖牺牲好说、好记。
+2. 写 Part 2 时对照题卡检查每一问。优先用熟悉的句首直接带出人物或场景。按新题重选证据、改写主体段。不能靠虚构关键事实增加覆盖数。同一批独立示范要有变化，不能为了新颖牺牲好说、好记。
 3. 检查搭配、时态和逻辑。涉及具体话题或想学地道说法时，查[按话题选表达](references/expressions.md)的相关行。给了个人词表可一并参考，只用符合事实和语气的表达。只有语义贴合才用习语。学生点名要某个表达时，先确认拼写、语气和搭配，必要时给自然替代。英语先行，按需解释一两个值得学的选择。
 4. 题目不限话题或季节。只根据本次可用且明确标明时间的清单说明题季，未知时照常练题，不宣称是当季真题。需要示范串题时可看[原创练习](examples/practice.md)，不把例子里的角色带入新答案。

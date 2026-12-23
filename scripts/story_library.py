@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Store user-supplied IELTS Part 2 story documents without generating content.
 
-The JSON is authoritative. The Markdown file beside it is for reading.
+The JSON is authoritative. Each story has a Markdown copy for reading.
 Profiles organize local files, not access-control tenants. This tool uses POSIX
 file locks (macOS/Linux), rejects symlinks inside its store, and does no networking.
 Choose a trusted location outside the skill directory.
@@ -81,17 +81,33 @@ def choice(value, choices: set[str], field: str):
         raise LibraryError(f"{field} must be one of: {', '.join(sorted(choices))}.")
 
 
-def validate_document(document, story_id: str, *, stored: bool = False):
-    object_fields(document, DOCUMENT_FIELDS, "story", {"revision", "updated_at"})
-    if type(document["schema_version"]) is not int or document["schema_version"] != 1:
-        raise LibraryError("schema_version must be the integer 1.")
-    if document["id"] != story_id:
-        raise LibraryError("The document id must match the command's story ID.")
-    slug(document["id"])
+def validate_record(document, record_id: str, *, person=False, stored=False):
+    common = {"id", "name", "user_facts", "user_preferences"}
+    optional = {"revision", "updated_at", "paused"}
+    if person:
+        object_fields(document, common, "person", optional)
+    else:
+        object_fields(document, DOCUMENT_FIELDS, "story", optional | {"person_id"})
+        if "person_id" in document:
+            slug(document["person_id"])
+    if document["id"] != record_id:
+        raise LibraryError("The record id must match the command's ID.")
+    slug(record_id)
     text_value(document["name"], "name")
-    choice(document["kind"], KINDS, "kind")
+    if "paused" in document and type(document["paused"]) is not bool:
+        raise LibraryError("paused must be a boolean.")
+    if stored or "revision" in document:
+        revision = document.get("revision")
+        if type(revision) is not int or revision < (1 if stored else 0):
+            raise LibraryError("revision must be an integer (at least 1 for a saved record).")
+    if stored or "updated_at" in document:
+        text_value(document.get("updated_at"), "updated_at")
+    for index, preference in enumerate(array_value(document["user_preferences"], "user_preferences")):
+        text_value(preference, f"user_preferences[{index}]")
     seen_keys = set()
     for collection in ("user_facts", "generated_details"):
+        if collection not in document:
+            continue
         for index, item in enumerate(array_value(document[collection], collection)):
             label = f"{collection}[{index}]"
             fields = {"key", "text"}
@@ -105,7 +121,16 @@ def validate_document(document, story_id: str, *, stored: bool = False):
             text_value(item["text"], f"{label}.text")
             if collection == "generated_details":
                 choice(item["status"], {"draft", "accepted"}, f"{label}.status")
+    if person:
+        return document
+    if type(document["schema_version"]) is not int or document["schema_version"] != 1:
+        raise LibraryError("schema_version must be the integer 1.")
+    choice(document["kind"], KINDS, "kind")
     mother = document["mother_story"]
+    if mother is None:
+        if not document["user_facts"] or document["generated_details"] != [] or document["adaptations"] != []:
+            raise LibraryError("An undrafted story needs facts and cannot include invented details or adaptations.")
+        return document
     object_fields(mother, {"question", "outline", "answer", "status"}, "mother_story")
     text_value(mother["question"], "mother_story.question")
     for index, line in enumerate(array_value(mother["outline"], "mother_story.outline")):
@@ -118,16 +143,8 @@ def validate_document(document, story_id: str, *, stored: bool = False):
         text_value(item["question"], f"{label}.question")
         choice(item["fit"], {"direct", "needs-detail", "unsuitable"}, f"{label}.fit")
         text_value(item["reason"], f"{label}.reason")
-        text_value(item["answer"], f"{label}.answer", empty=item["fit"] == "unsuitable")
+        text_value(item["answer"], f"{label}.answer", empty=item["fit"] != "direct")
         choice(item["status"], {"draft", "accepted", "superseded"}, f"{label}.status")
-    for index, preference in enumerate(array_value(document["user_preferences"], "user_preferences")):
-        text_value(preference, f"user_preferences[{index}]")
-    if stored or "revision" in document:
-        revision = document.get("revision")
-        if type(revision) is not int or revision < (1 if stored else 0):
-            raise LibraryError("revision must be an integer (at least 1 for saved stories).")
-    if stored or "updated_at" in document:
-        text_value(document.get("updated_at"), "updated_at")
     return document
 
 
@@ -172,6 +189,10 @@ def render(document) -> str:
         "你可以直接在对话里要求修改这份素材。采用 AI 补写不代表它是真实经历。", "",
         "## 用户提供的素材", "",
     ]
+    if "person_id" in document:
+        lines.insert(3, f"关联人物编号：{document['person_id']}")
+    if document.get("paused"):
+        lines.insert(2, "这段经历已暂停推荐。")
     lines.extend(f"- **{_plain(item['key'])}:** {_plain(item['text'])}" for item in document["user_facts"])
     if not document["user_facts"]:
         lines.append("（暂无。）")
@@ -182,20 +203,23 @@ def render(document) -> str:
         if not details:
             lines.append("（暂无。）")
     mother = document["mother_story"]
-    lines.extend(["", "## 母题草稿", "", f"状态：{statuses[mother['status']]}", "", f"**题目：** {_plain(mother['question'])}", "", "### 中文骨架", ""])
-    lines.extend(f"{index}. {_plain(line)}" for index, line in enumerate(mother["outline"], 1))
-    if not mother["outline"]:
-        lines.append("（暂无。）")
-    lines.extend(["", "### 英文答案", "", _plain(mother["answer"]), "", "## 串题版本", ""])
-    for index, item in enumerate(document["adaptations"], 1):
-        lines.extend([
-            f"### {index}. {_plain(item['question'])}", "",
-            f"适配程度：{fits[item['fit']]} · 状态：{statuses[item['status']]}", "",
-            f"**原因：** {_plain(item['reason'])}", "",
-            _plain(item["answer"]) if item["answer"] else "（这个素材不适合此题，未生成答案。）", "",
-        ])
-    if not document["adaptations"]:
-        lines.append("（暂无。）")
+    if mother is None:
+        lines.extend(["", "已记录经历，尚未出稿。"])
+    else:
+        lines.extend(["", "## 母题草稿", "", f"状态：{statuses[mother['status']]}", "", f"**题目：** {_plain(mother['question'])}", "", "### 中文骨架", ""])
+        lines.extend(f"{index}. {_plain(line)}" for index, line in enumerate(mother["outline"], 1))
+        if not mother["outline"]:
+            lines.append("（暂无。）")
+        lines.extend(["", "### 英文答案", "", _plain(mother["answer"]), "", "## 串题版本", ""])
+        for index, item in enumerate(document["adaptations"], 1):
+            lines.extend([
+                f"### {index}. {_plain(item['question'])}", "",
+                f"适配程度：{fits[item['fit']]} · 状态：{statuses[item['status']]}", "",
+                f"**原因：** {_plain(item['reason'])}", "",
+                _plain(item["answer"]) if item["answer"] else "（尚未生成适配此题的答案。）", "",
+            ])
+        if not document["adaptations"]:
+            lines.append("（暂无。）")
     lines.extend(["", "## 用户偏好", ""])
     lines.extend(f"- {_plain(item)}" for item in document["user_preferences"])
     if not document["user_preferences"]:
@@ -209,6 +233,7 @@ class Library:
         if self.root == SKILL_ROOT or SKILL_ROOT in self.root.parents:
             raise LibraryError("Keep your local story folder outside the skill directory.")
         self.profile = self.root / "profiles" / slug(profile)
+        self.people = self.profile / "people"
         self.stories = self.profile / "stories"
         self.history = self.profile / "history"
 
@@ -264,31 +289,48 @@ class Library:
             fcntl.flock(descriptor, fcntl.LOCK_UN)
             os.close(descriptor)
 
-    def current_path(self, story_id: str) -> Path:
-        return self.checked(self.stories / f"{slug(story_id)}.json")
+    def current_path(self, record_id: str, *, person=False) -> Path:
+        directory = self.people if person else self.stories
+        return self.checked(directory / f"{slug(record_id)}.json")
 
-    def read_current(self, story_id: str):
-        path = self.current_path(story_id)
+    def read_current(self, record_id: str, *, person=False):
+        path = self.current_path(record_id, person=person)
         if not path.exists():
-            raise LibraryError(f"Story {story_id!r} does not exist in profile {self.profile.name!r}.")
-        return validate_document(load_json(path), story_id, stored=True)
+            raise LibraryError(f"Record {record_id!r} does not exist in profile {self.profile.name!r}.")
+        return validate_record(load_json(path), record_id, person=person, stored=True)
 
-    def list_stories(self):
+    def _records(self, *, person=False):
+        directory = self.checked(self.people if person else self.stories, directory=True)
+        for path in sorted(directory.glob("*.json")):
+            yield self.read_current(path.stem, person=person)
+
+    def _parent_paused(self, item):
+        return "person_id" in item and self.read_current(item["person_id"], person=True).get("paused", False)
+
+    def list_stories(self, *, person=False, include_paused=False, owner=None):
         with self.locked() as exists:
             if not exists:
                 return []
-            self.checked(self.stories, directory=True)
-            if not self.stories.exists():
-                return []
             result = []
-            for path in sorted(self.stories.glob("*.json")):
-                item = self.read_current(path.stem)
-                result.append({key: item[key] for key in ("id", "name", "kind", "revision")})
+            for item in self._records(person=person):
+                if owner and item.get("person_id") != owner:
+                    continue
+                parent_paused = self._parent_paused(item)
+                if not include_paused and (item.get("paused") or parent_paused):
+                    continue
+                keys = ("id", "name", "kind", "revision", "person_id", "paused")
+                summary = {key: item[key] for key in keys if key in item}
+                if parent_paused:
+                    summary["person_paused"] = True
+                result.append(summary)
             return result
 
-    def get(self, story_id: str):
+    def get(self, record_id: str, *, person=False, include_paused=False):
         with self.locked():
-            return self.read_current(story_id)
+            item = self.read_current(record_id, person=person)
+            if not include_paused and (item.get("paused") or self._parent_paused(item)):
+                raise LibraryError("Paused material is excluded from practice.")
+            return item
 
     def _stage(self, path: Path, contents: str) -> Path:
         self.checked(path)
@@ -312,81 +354,121 @@ class Library:
         finally:
             temporary.unlink(missing_ok=True)
 
-    def save(self, story_id: str, document, expected_revision: int):
-        validate_document(document, story_id)
-        if "revision" in document and document["revision"] != expected_revision:
-            raise LibraryError("The input document revision must match --expected-revision; reload the current story.")
-        # Fail missing-profile stale updates before creating any directories.
-        self.checked(self.profile, directory=True)
-        if expected_revision > 0 and not self.profile.exists():
-            raise LibraryError("Revision conflict: the story does not exist (current revision 0).")
-        with self.locked(create=True, write=True):
-            path = self.current_path(story_id)
-            previous = self.read_current(story_id) if path.exists() else None
-            actual_revision = previous["revision"] if previous else 0
-            if expected_revision != actual_revision:
-                raise LibraryError(
-                    f"Revision conflict: expected {expected_revision}, current {actual_revision}. "
-                    "Reload the story, apply your correction, and retry with its current revision."
-                )
-            rendered_path = self.checked(path.with_suffix(".md"))
-            history_path = self.checked(self.history / story_id, directory=True)
-            if not previous and history_path.exists() and any(history_path.iterdir()):
-                raise LibraryError("History exists without a current story; inspect the store before recreating this ID.")
+    def save(self, record_id: str, document, expected_revision: int, *, person=False):
+        validate_record(document, record_id, person=person)
+        if document.get("revision", expected_revision) != expected_revision:
+            raise LibraryError("The input revision must match --expected-revision.")
+        with self.locked(create=expected_revision == 0, write=True) as exists:
+            if not exists:
+                raise LibraryError("Revision conflict: the record does not exist.")
+            path = self.current_path(record_id, person=person)
+            previous = self.read_current(record_id, person=person) if path.exists() else None
+            actual = previous["revision"] if previous else 0
+            if expected_revision != actual:
+                raise LibraryError(f"Revision conflict: expected {expected_revision}, current {actual}.")
             saved = dict(document)
-            saved["revision"] = actual_revision + 1
-            saved["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            contents = json_text(saved)
-            markdown = render(saved)
-            self.mkdir(self.stories)
-            # Stage both renderings before the authoritative JSON is changed.
-            json_temp = self._stage(path, contents)
-            md_temp = None
-            try:
-                md_temp = self._stage(rendered_path, markdown)
-                if previous:
-                    self.mkdir(history_path)
-                    backup = self.checked(history_path / f"{actual_revision:08d}.json")
-                    backup_md = self.checked(backup.with_suffix(".md"))
-                    if backup.exists() and load_json(backup) != previous:
-                        raise LibraryError(f"Existing history disagrees with current revision: {backup}")
-                    self._atomic_write(backup, json_text(previous))
-                    self._atomic_write(backup_md, render(previous))
-                self.checked(path)
-                self.checked(rendered_path)
-                os.replace(json_temp, path)
-                try:
-                    os.replace(md_temp, rendered_path)
-                except OSError as error:
-                    raise LibraryError(
-                        f"JSON revision {saved['revision']} was saved at {path}, but the Markdown rendering "
-                        f"could not be updated: {error}. JSON remains authoritative."
-                    ) from error
-            finally:
-                json_temp.unlink(missing_ok=True)
-                if md_temp is not None:
-                    md_temp.unlink(missing_ok=True)
-            return saved
+            # An ordinary correction cannot drop the link or change recommendation settings.
+            old = previous or {}
+            if "paused" in old:
+                saved.setdefault("paused", old["paused"])
+            if saved.get("paused", False) != old.get("paused", False):
+                raise LibraryError("Use the pause or resume command to change recommendations.")
+            if "person_id" in old and saved.setdefault("person_id", old["person_id"]) != old["person_id"]:
+                raise LibraryError("Cannot reassign an existing story to a different person.")
+            if "person_id" in saved:
+                self.read_current(saved["person_id"], person=True)
+            return self._commit(saved, previous, person=person)
 
-    def delete(self, story_id: str, expected_revision: int):
+    def set_paused(self, record_id, expected_revision, paused, *, person=False):
         with self.locked(write=True):
-            current = self.read_current(story_id)
+            previous = self.read_current(record_id, person=person)
+            if previous["revision"] != expected_revision:
+                raise LibraryError("Revision conflict: reload before changing recommendations.")
+            if previous.get("paused", False) == paused:
+                return previous
+            return self._commit(dict(previous, paused=paused), previous, person=person)
+
+    def _commit(self, saved, previous, *, person=False):
+        story_id = saved["id"]
+        path = self.current_path(story_id, person=person)
+        actual_revision = previous["revision"] if previous else 0
+        saved["revision"] = actual_revision + 1
+        saved["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if person:
+            self.mkdir(self.people)
+            self._atomic_write(path, json_text(saved))
+            return saved
+        rendered_path = self.checked(path.with_suffix(".md"))
+        history_path = self.checked(self.history / story_id, directory=True)
+        if not previous and history_path.exists() and any(history_path.iterdir()):
+            raise LibraryError("History exists without a current story; inspect the store before recreating this ID.")
+        contents = json_text(saved)
+        markdown = render(saved)
+        self.mkdir(self.stories)
+        # Stage both renderings before the authoritative JSON is changed.
+        json_temp = self._stage(path, contents)
+        md_temp = None
+        try:
+            md_temp = self._stage(rendered_path, markdown)
+            if previous:
+                self.mkdir(history_path)
+                backup = self.checked(history_path / f"{actual_revision:08d}.json")
+                backup_md = self.checked(backup.with_suffix(".md"))
+                if backup.exists() and load_json(backup) != previous:
+                    raise LibraryError(f"Existing history disagrees with current revision: {backup}")
+                self._atomic_write(backup, json_text(previous))
+                self._atomic_write(backup_md, render(previous))
+            self.checked(path)
+            self.checked(rendered_path)
+            os.replace(json_temp, path)
+            try:
+                os.replace(md_temp, rendered_path)
+            except OSError as error:
+                raise LibraryError(
+                    f"JSON revision {saved['revision']} was saved at {path}, but the Markdown rendering "
+                    f"could not be updated: {error}. JSON remains authoritative."
+                ) from error
+        finally:
+            json_temp.unlink(missing_ok=True)
+            if md_temp is not None:
+                md_temp.unlink(missing_ok=True)
+        return saved
+
+    def _deletion_paths(self, story_id):
+        path = self.current_path(story_id)
+        rendered = self.checked(path.with_suffix(".md"))
+        history = self.checked(self.history / story_id, directory=True)
+        if history.exists():
+            for directory, dirs, files in os.walk(history, followlinks=False):
+                for entry in dirs:
+                    self.checked(Path(directory) / entry, directory=True)
+                for entry in files:
+                    self.checked(Path(directory) / entry)
+        return path, rendered, history
+
+    def delete(self, record_id, expected_revision, *, person=False, stories=None):
+        with self.locked(write=True):
+            current = self.read_current(record_id, person=person)
             if current["revision"] != expected_revision:
-                raise LibraryError(f"Revision conflict: expected {expected_revision}, current {current['revision']}.")
-            path = self.current_path(story_id)
-            rendered_path = self.checked(path.with_suffix(".md"))
-            history_path = self.checked(self.history / story_id, directory=True)
-            # Inspect the whole tree before deleting anything; do not follow links.
-            if history_path.exists():
-                for directory, dirs, files in os.walk(history_path, followlinks=False):
-                    for entry in dirs:
-                        self.checked(Path(directory) / entry, directory=True)
-                    for entry in files:
-                        self.checked(Path(directory) / entry)
-                shutil.rmtree(history_path)
-            rendered_path.unlink(missing_ok=True)
-            path.unlink()
-            return path
+                raise LibraryError("Revision conflict: reload before deletion.")
+            if person:
+                # Include paused stories. Never silently cascade onto a newly added episode.
+                linked = {item["id"]: item["revision"] for item in self._records()
+                          if item.get("person_id") == record_id}
+                if linked != stories:
+                    raise LibraryError("Linked stories changed or incomplete. Check list --all --person and all revisions.")
+            else:
+                linked = {record_id: expected_revision}
+            targets = [self._deletion_paths(key) for key in linked]
+            for path, rendered, history in targets:
+                if history.exists():
+                    shutil.rmtree(history)
+                rendered.unlink(missing_ok=True)
+                path.unlink()
+            deleted = self.current_path(record_id, person=person)
+            if person:
+                deleted.unlink()
+            return deleted
 
 
 def nonnegative_revision(value: str) -> int:
@@ -404,29 +486,43 @@ def main(argv=None) -> int:
     parser.add_argument("--store", type=Path, default=DEFAULT_STORE, help="Local data directory (default: ~/.ielts-speaking).")
     parser.add_argument("--profile", default="local", help="Local organization profile; this is not an authorization boundary.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="List current stories in this profile.")
-    get = commands.add_parser("get", help="Print the current JSON document; the loaded path goes to stderr.")
-    get.add_argument("id")
-    save = commands.add_parser("save", help="Save a complete JSON document with explicit optimistic concurrency.")
-    save.add_argument("id")
-    save.add_argument("--input", required=True, type=Path, help="UTF-8 JSON file or - for standard input.")
-    save.add_argument("--expected-revision", required=True, type=nonnegative_revision, help="0 to create; current revision to update.")
-    delete = commands.add_parser("delete", help="Delete the current story, rendering, and all its history.")
-    delete.add_argument("id")
-    delete.add_argument("--expected-revision", required=True, type=nonnegative_revision)
+    for person in (False, True):
+        suffix = "-person" if person else ""
+        noun = "person" if person else "story"
+        index = commands.add_parser("people" if person else "list", help=f"List active {noun} records.")
+        index.add_argument("--all", action="store_true", help="Include paused entries for management.")
+        if not person:
+            index.add_argument("--person", help="Only this person's linked stories.")
+        get = commands.add_parser("get" + suffix, help=f"Read a {noun} record.")
+        get.add_argument("id")
+        get.add_argument("--all", action="store_true", help="Allow a paused entry for explicit management.")
+        for action in ("save", "pause", "resume", "delete"):
+            command = commands.add_parser(action + suffix, help=f"{action.capitalize()} a {noun} record.")
+            command.add_argument("id")
+            command.add_argument("--expected-revision", required=True, type=nonnegative_revision,
+                                 help="0 for a new record or its current revision for an update.")
+            if action == "save":
+                command.add_argument("--input", required=True, type=Path, help="UTF-8 JSON file or - for stdin.")
+            if person and action == "delete":
+                command.add_argument("--stories", nargs="*", default=[], metavar="ID:REV",
+                                     help="Exact list of all linked stories with revisions, including paused ones.")
     args = parser.parse_args(argv)
     if fcntl is not None:
         os.umask(0o077)
     try:
         library = Library(args.store, args.profile)
+        action = args.command.removesuffix("-person")
+        person = args.command.endswith("-person") or action == "people"
         if hasattr(args, "id"):
             slug(args.id)
-        if args.command == "list":
-            result = library.list_stories()
-        elif args.command == "get":
-            result = library.get(args.id)
-            print(f"Loaded: {library.current_path(args.id)}", file=sys.stderr)
-        elif args.command == "save":
+        if action in ("list", "people"):
+            owner = getattr(args, "person", None)
+            result = library.list_stories(person=person, include_paused=args.all,
+                                          owner=slug(owner) if owner is not None else None)
+        elif action == "get":
+            result = library.get(args.id, person=person, include_paused=args.all)
+            print(f"Loaded: {library.current_path(args.id, person=person)}", file=sys.stderr)
+        elif action == "save":
             if args.input == Path("-"):
                 try:
                     document = json.load(sys.stdin, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
@@ -434,13 +530,24 @@ def main(argv=None) -> int:
                     raise LibraryError(f"Invalid input JSON: {error}") from error
             else:
                 document = load_json(args.input)
-            saved = library.save(args.id, document, args.expected_revision)
-            path = library.current_path(args.id)
-            print(f"Saved: {path}\nRendered: {path.with_suffix('.md')}", file=sys.stderr)
-            result = {"id": saved["id"], "revision": saved["revision"], "path": str(path), "rendered_path": str(path.with_suffix('.md'))}
+            saved = library.save(args.id, document, args.expected_revision, person=person)
+            path = library.current_path(args.id, person=person)
+            result = {"id": saved["id"], "revision": saved["revision"], "path": str(path)}
+            if not person:
+                result["rendered_path"] = str(path.with_suffix(".md"))
+            print(f"Saved: {path}", file=sys.stderr)
+        elif action in ("pause", "resume"):
+            saved = library.set_paused(args.id, args.expected_revision, action == "pause", person=person)
+            result = {"id": saved["id"], "revision": saved["revision"], "paused": saved.get("paused", False)}
         else:
-            path = library.delete(args.id, args.expected_revision)
-            print(f"Deleted current story, rendering, and history: {path}", file=sys.stderr)
+            stories = {}
+            for pair in getattr(args, "stories", []):
+                key, _, version = pair.partition(":")
+                if key in stories or not re.fullmatch(r"[1-9][0-9]{0,17}", version):
+                    raise LibraryError("Expected each linked story once as ID:REV.")
+                stories[slug(key)] = int(version)
+            path = library.delete(args.id, args.expected_revision, person=person, stories=stories)
+            print(f"Deleted: {path}", file=sys.stderr)
             result = {"id": args.id, "deleted_path": str(path)}
         print(json_text(result), end="")
         return 0
